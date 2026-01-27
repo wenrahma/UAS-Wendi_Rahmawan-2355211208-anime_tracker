@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/anime_provider.dart';
+import '../providers/search_provider.dart';
+import '../providers/auth_provider.dart';
+
+import '../screens/watchlist_screen.dart';
+import '../widgets/search_bar.dart';
+import '../widgets/anime_list.dart';
 import '../models/anime_model.dart';
-import 'detail_screen.dart';
-import 'watchlist_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -12,10 +16,12 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final topAnimeAsync = ref.watch(topAnimeProvider);
+    final searchQuery = ref.watch(searchQueryProvider);
+    final searchResultAsync = ref.watch(searchResultProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Top Anime'),
+        title: const Text('Anime Tracker'),
         actions: [
           IconButton(
             icon: const Icon(Icons.bookmark),
@@ -28,37 +34,45 @@ class HomeScreen extends ConsumerWidget {
               );
             },
           ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await ref.read(authServiceProvider).logout();
+            },
+          ),
         ],
       ),
-      body: topAnimeAsync.when(
-        data: (animeList) {
-          return ListView.builder(
-            itemCount: animeList.length,
-            itemBuilder: (context, index) {
-              final AnimeModel anime = animeList[index];
-              return ListTile(
-                leading: Image.network(
-                  anime.imageUrl,
-                  width: 50,
-                  fit: BoxFit.cover,
-                ),
-                title: Text(anime.title),
-                subtitle: Text('Score: ${anime.score ?? '-'}'),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => DetailScreen(animeId: anime.id),
-                    ),
-                  );
-                },
-              );
-            },
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(err.toString())),
+      body: Column(
+        children: [
+          const SearchBarWidget(),
+          Expanded(
+            child: searchQuery.isEmpty
+                ? _buildTopAnime(topAnimeAsync)
+                : _buildSearchResults(searchResultAsync),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildTopAnime(AsyncValue<List<AnimeModel>> asyncValue) {
+    return asyncValue.when(
+      data: (animeList) => AnimeList(animeList: animeList),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(child: Text(error.toString())),
+    );
+  }
+
+  Widget _buildSearchResults(AsyncValue<List<AnimeModel>> asyncValue) {
+    return asyncValue.when(
+      data: (animeList) {
+        if (animeList.isEmpty) {
+          return const Center(child: Text('Anime tidak ditemukan'));
+        }
+        return AnimeList(animeList: animeList);
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(child: Text(error.toString())),
     );
   }
 }

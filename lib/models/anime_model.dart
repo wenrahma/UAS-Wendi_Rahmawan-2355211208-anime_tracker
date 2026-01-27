@@ -16,16 +16,13 @@ class AnimeModel {
   });
 
   factory AnimeModel.fromJson(Map<String, dynamic> json) {
-    final data = json['mal_id'];
     return AnimeModel(
       id: json['mal_id'],
       title: json['title'] ?? 'No title',
       imageUrl: json['images']?['jpg']?['image_url'] ??
           'https://via.placeholder.com/150',
-      score: (json['score'] is int)
-          ? (json['score'] as int).toDouble()
-          : json['score'],
-      episodes: json['episodes'],
+      score: (json['score'] as num?)?.toDouble(),
+      episodes: json['episodes'] as int?,
       synopsis: json['synopsis'],
     );
   }

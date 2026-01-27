@@ -3,10 +3,11 @@ class WatchlistItemModel {
   final int animeId;
   final String title;
   final String imageUrl;
-  final String status; // plan, watching, completed
-  final int progress; // episode yang sudah ditonton
+  final String status;
+  final int progress;
   final double rating;
-  final int? totalEpisodes; // episode total anime
+  final String note;
+  final int? totalEpisodes;
 
   WatchlistItemModel({
     required this.id,
@@ -16,6 +17,7 @@ class WatchlistItemModel {
     required this.status,
     required this.progress,
     required this.rating,
+    required this.note,
     this.totalEpisodes,
   });
 
@@ -27,11 +29,13 @@ class WatchlistItemModel {
       'status': status,
       'progress': progress,
       'rating': rating,
+      'note': note,
       'totalEpisodes': totalEpisodes,
     };
   }
 
-  factory WatchlistItemModel.fromMap(String docId, Map<String, dynamic> map) {
+  factory WatchlistItemModel.fromMap(
+      String docId, Map<String, dynamic> map) {
     return WatchlistItemModel(
       id: docId,
       animeId: map['animeId'],
@@ -39,8 +43,28 @@ class WatchlistItemModel {
       imageUrl: map['imageUrl'],
       status: map['status'],
       progress: map['progress'],
-      rating: (map['rating'] as num).toDouble(),
+      rating: (map['rating'] ?? 0).toDouble(),
+      note: map['note'] ?? '',
       totalEpisodes: map['totalEpisodes'],
+    );
+  }
+
+  WatchlistItemModel copyWith({
+    String? status,
+    int? progress,
+    double? rating,
+    String? note,
+  }) {
+    return WatchlistItemModel(
+      id: id,
+      animeId: animeId,
+      title: title,
+      imageUrl: imageUrl,
+      status: status ?? this.status,
+      progress: progress ?? this.progress,
+      rating: rating ?? this.rating,
+      note: note ?? this.note,
+      totalEpisodes: totalEpisodes,
     );
   }
 }
